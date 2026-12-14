@@ -3,17 +3,17 @@
 <title>Ink Tone · 배색 작업실</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16171b;color:#f4f2ed;font:14px/1.55 system-ui;accent-color:#bcafff}header,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:16px 3%;background:#222329;border-bottom:1px solid #393a41}strong{font:italic bold 25px Georgia;margin-right:auto}i,output{color:#c4b6ff}button,select{background:#32343d;color:inherit;border:1px solid #454751;border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}button:hover,button.on{border-color:#beacff;background:#433e58}.primary{background:#c3b6ff;color:#231f33;font-weight:bold}.primary:hover{background:#ddd6ff}button:disabled{opacity:.45;cursor:default}main{display:grid;grid-template-columns:1fr 340px}aside{background:#222329;padding:22px;min-height:92vh}section{padding:24px 4%;min-width:0}article{display:grid;place-items:center;height:65vh;margin:18px 0;border:1px solid #383940;border-radius:16px;background:radial-gradient(#36373e 1px,transparent 1px) 0 0/17px 17px;text-align:center;overflow:hidden}canvas{max-width:100%;max-height:64vh;background:white;cursor:crosshair}small,p,footer{color:#b6b6c4;font-size:13px}h3{font-size:15px;margin:0 0 12px}h2{font-size:21px}hr{border:0;border-top:1px solid #393a43;margin:20px 0}input[type=range]{width:100%;margin:6px 0 12px}output{float:right}#modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}#ramp button{flex:1;padding:17px 0 0;font-size:11px;text-shadow:0 1px 3px black;color:white;background:linear-gradient(transparent,#0008),var(--c)}#ramp{gap:3px}#empty b{display:inline-block;width:42px;height:68px;transform:rotate(15deg);border-radius:10px;margin:3px}#info{margin-right:auto}#msg{color:#f7bd99}label{cursor:pointer}@media(max-width:790px){main{display:block}article{height:46vh}canvas{max-height:45vh}aside{min-height:0}}
-</style>
-<header><strong><i>◒</i> Ink Tone</strong><small>● 오프라인 작업실</small><button id=openBase>＋ 채색 열기</button><button id=save class=primary disabled>채색 PNG 저장 ↓</button></header>
+.pair{display:flex;align-items:center;justify-content:space-between;font:12px/1.8 monospace;padding:7px 0;border-bottom:1px solid #383941}.pair button{font:12px system-ui;padding:7px}.pair b{display:inline-block;width:19px;height:19px;vertical-align:middle;border-radius:5px;border:1px solid #ffffff45;margin-right:4px}.pair small{font:11px system-ui}#pairs{max-height:270px;overflow:auto}#pairs:empty{display:none}#modes button.on{background:#c3b6ff;color:#21172e}aside{padding:15px}article{height:55vh}canvas{max-height:54vh}@media(max-width:790px){article{height:42vh}canvas{max-height:41vh}}</style>
+<header><strong><i>◒</i> Ink Tone <small>0.2</small></strong><small>● 오프라인 작업실</small><button id=openBase>＋ 채색 열기</button><button id=save class=primary disabled>채색 PNG 저장 ↓</button></header>
 <input hidden type=file id=file accept="image/png,image/webp,image/jpeg"><input hidden type=file id=inkFile accept="image/png">
-<main><section><div class=row><small id=info>작업 이미지 없음</small><button id=inkBtn disabled>선화 겹쳐 보기 ＋</button><button id=clearInk hidden>선화 빼기</button><label><input type=checkbox id=gray> 흑백 검수</label></div>
-<article id=stage><div id=empty><b style="background:#544972"></b><b style="background:#a494cc"></b><b style="background:#e4b8ad"></b><b style="background:#ffe4c6"></b><h2>밑색을 칠한 그림을 놓아 주세요</h2><p>PNG · WEBP · JPG 또는 Ctrl + V</p><button id=start>내 그림 열기</button><p>선화를 숨기고 채색만 내보낸 PNG를 권장해요.</p></div><canvas hidden id=view></canvas></article>
+<main><section><div class=row><small id=info>작업 이미지 없음</small><button id=inkBtn disabled>선화 분석 ＋</button><button id=clearInk hidden>선화 빼기</button><label><input type=checkbox id=gray> 흑백 검수</label></div>
+<label><input type=checkbox id=region> 클릭한 연결 영역만 보정</label><article id=stage><div id=empty><b style="background:#544972"></b><b style="background:#a494cc"></b><b style="background:#e4b8ad"></b><b style="background:#ffe4c6"></b><h2>밑색을 칠한 그림을 놓아 주세요</h2><p>PNG · WEBP · JPG 또는 Ctrl + V</p><button id=start>내 그림 열기</button><p>선화를 숨기고 채색만 내보낸 PNG를 권장해요.</p></div><canvas hidden id=view></canvas></article>
 <footer>원본<input type=range style="flex:1;margin:0" aria-label="원본 표시 비율" id=split value=0>보정본<button id=compare>반씩 비교</button><button id=full>보정만</button></footer>
-<p id=msg role=status></p><h3>명암 팔레트 · 원본에서 색을 찍어 보세요</h3><div id=ramp class=row></div><p id=pickHint>그림자부터 밝은 색까지 5단계로 제안해요. 색을 누르면 HEX를 복사해요.</p></section>
-<aside><h3>배색 제안</h3><div id=modes></div><p id=analysisText>그림의 밝기와 색 분포를 분석해요.</p><hr><h3>톤 조절 <button id=reset style="float:right;padding:2px 8px">초기화</button></h3><div id=controls></div>
+<p id=msg role=status></p><h3>명암 팔레트 · 보정할 밑색을 찍어 보세요</h3><div id=ramp class=row></div><p id=pickHint>그림자부터 밝은 색까지 5단계로 제안해요. 색을 누르면 HEX를 복사해요.</p></section>
+<aside><h3>배색 제안</h3><div id=modes></div><p id=analysisText>그림의 밝기와 색 분포를 분석해요.</p><h3>원본색 → 추천색</h3><small>번호로 기준색 선택 · 잠금은 유사색 묶음에 적용</small><div id=pairs></div><hr><h3>톤 조절 <button id=reset style="float:right;padding:2px 8px">초기화</button></h3><div id=controls></div>
 <label><input id=protect type=checkbox checked> 검정에 가까운 색 보호</label><p>합쳐진 그림에서는 어두운 채색도 보호돼요. 선화를 따로 열면 미리보기에만 겹쳐져요.</p><hr>
 <h3>색상별 보정</h3><select id=scope><option>전체 보정</option><option>찍은 색 보호</option><option>찍은 색만 보정</option></select><p id=chosen>그림을 클릭해서 색을 선택하세요.</p><label>유사색 범위<output id=tolNum>12</output><input type=range id=tol min=1 max=50 value=12></label>
-<button id=remember>이 설정 선호</button> <button id=mine disabled>내 취향</button> <button id=forget>삭제</button><p>선호한 조절값의 평균만 이 브라우저에 저장해요.</p></aside></main>
+<button id=remember>이 시안 선호</button> <button id=mine>내 취향</button> <button id=forget>삭제</button><p>선택한 시안과 배색 통계로 비슷한 그림의 시안을 추천해요. 이 기기에만 최대 100건 저장해요.</p></aside></main>
 <script>
 const $=id=>document.getElementById(id), v=$('view'),ctx=v.getContext('2d'),base=document.createElement('canvas'),bc=base.getContext('2d',{willReadFrequently:true})
 let src,ink,pick,stats=[0,0,0],filename,frame
@@ -29,41 +29,17 @@ function rgb(L,a,b){
 const hex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()
 const sliders=['보정 강도','밝기','대비','채도','색온도','톤 통일'].map((name,i)=>{
  let label=document.createElement('label');label.innerHTML=name+'<output></output><input type=range min="'+(i===0||i===5?0:-100)+'" max=100>'; $('controls').append(label)
- let el=label.lastChild;el.oninput=()=>{highlight(-1);refresh()};return el
+ let el=label.lastChild;el.oninput=()=>refresh();return el
 })
 const values=()=>sliders.map(x=>+x.value)
 function highlight(k){[...$('modes').children].forEach((b,i)=>b.classList.toggle('on',i===k))}
 function set(arr,k=-1){arr.forEach((x,i)=>sliders[i].value=x);highlight(k);refresh()}
-function preset(i){
- let [L,C]=stats,br=Math.round(Math.max(-22,Math.min(22,(.61-L)*70))),sat=C>.095?-24:14
- set([[70,br,4,sat,0,35],[80,br,-24,sat,0,48],[80,br,8,-12,35,65],[80,br,8,4,-36,60]][i],i)
-}
-;['자동 균형','선 대비 완화','따뜻한 톤','차가운 톤'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>preset(i);$('modes').append(b)})
 function refresh(){
  sliders.forEach(x=>x.previousElementSibling.value=x.value);$('tolNum').value=$('tol').value
  cancelAnimationFrame(frame);if(src)frame=requestAnimationFrame(render)
 }
-function corrected(){
- const [power,light,contrast,sat,temp,mix]=values(),protect=$('protect').checked,scope=$('scope').selectedIndex,tol=$('tol').value/100
- const data=new Uint8ClampedArray(src.data),cache=new Map(),u=stats[2],w=stats[3]||0
- for(let i=0;i<data.length&&power;i+=4){
- let r=data[i],g=data[i+1],b=data[i+2],key=r*65536+g*256+b
- if(!data[i+3])continue
- let out=cache.get(key)
- if(!out){
- let [L,a,d]=lab(r,g,b),t=power/100*clamp((1-L)*16)*(protect?clamp((L-.23)*7):1)
- if(scope&&pick){let f=clamp(3-2*Math.hypot(L-pick[0],a-pick[1],d-pick[2])/tol);t*=scope===1?1-f:f}
- else if(scope===2)t=0
- let c=Math.hypot(a,d),h=mix*.0025,scale=1+sat*.009-h*(.45+Math.min(1,c*5))
- out=t?rgb(L+t*(light*.0017+contrast*.005*(L-.55)),a+t*(a*(scale-1)+h*u+temp*.00019),d+t*(d*(scale-1)+h*w+temp*.00056)):[r,g,b]
- if(cache.size<150000)cache.set(key,out)
- }
- data.set(out,i)
- }
- return new ImageData(data,src.width,src.height)
-}
 function render(){
- ctx.putImageData(corrected(),0,0);let x=Math.round(v.width*$('split').value/100)
+ ctx.putImageData(corrected(),0,0);panel();let x=Math.round(v.width*$('split').value/100)
  if(x)ctx.putImageData(src,0,0,0,0,x,v.height)
  if(ink)ctx.drawImage(ink,0,0)
  if(x&&x<v.width){ctx.fillStyle='#a08afa';ctx.fillRect(x,0,Math.max(1,v.width/650),v.height)}
@@ -74,7 +50,7 @@ async function load(f,line=false){
  let img=await createImageBitmap(f),{width:W,height:H}=img
  if(line){
  if(!src||W!==v.width||H!==v.height)throw Error('같은 캔버스 크기의 투명 선화 PNG를 선택하세요.')
- ink?.close();ink=img;$('clearInk').hidden=false;$('msg').textContent='선화는 미리보기에만 표시됩니다.';refresh();return
+ ink?.close();ink=img;$('clearInk').hidden=false;$('msg').textContent='선화 분석 완료 · 저장 시 채색만 출력됩니다.';analyze(true);return
  }
  if(W*H>24000000||Math.max(W,H)>16000)throw Error('2400만 픽셀 이하, 한 변 16000px 이하로 열어 주세요.')
  base.width=v.width=W;base.height=v.height=H;bc.drawImage(img,0,0);img.close();src=bc.getImageData(0,0,W,H)
@@ -89,34 +65,193 @@ async function load(f,line=false){
  }
  stats=n?[l/n,c/n,a/n,b/n]:[.6,.07,0,0]
  $('analysisText').textContent=n?'중간 영역 · 평균 명도 '+Math.round(stats[0]*100)+'%  /  채도 '+stats[1].toFixed(3)+' (OKLab)':'중간색이 적어 기본 설정을 사용해요.'
- $('msg').textContent='';preset(0)
+ $('msg').textContent='';analyze()
  }catch(e){$('msg').textContent=e.message}
 }
 $('start').onclick=$('openBase').onclick=()=>$('file').click();$('inkBtn').onclick=()=>$('inkFile').click()
 for(let id of ['file','inkFile'])$(id).onchange=e=>{load(e.target.files[0],id==='inkFile');e.target.value=''}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};document.onpaste=e=>load(e.clipboardData.files[0])
-$('clearInk').onclick=()=>{ink?.close();ink=null;$('clearInk').hidden=true;$('msg').textContent='';refresh()}
+$('clearInk').onclick=()=>{ink?.close();ink=null;$('clearInk').hidden=true;$('msg').textContent='';analyze(true)}
 for(let id of ['tol','protect','scope','split'])$(id).oninput=refresh
-$('gray').onchange=e=>v.style.filter=e.target.checked?'grayscale(1)':''
+$('tol').oninput=()=>{if(mask)regionAt(sample);refresh()};$('gray').onchange=e=>v.style.filter=e.target.checked?'grayscale(1)':''
 $('compare').onclick=()=>{$('split').value=50;refresh()};$('full').onclick=()=>{$('split').value=0;refresh()}
-$('reset').onclick=()=>set([100,0,0,0,0,0])
+$('reset').onclick=()=>{mode=-1;set([100,0,0,0,0,0])}
 v.onclick=e=>{
  let R=v.getBoundingClientRect(),i=4*(Math.floor((e.clientX-R.left)*v.width/R.width)+v.width*Math.floor((e.clientY-R.top)*v.height/R.height))
  if(!src.data[i+3])return
- let col=Array.from(src.data.slice(i,i+3)),[L,a,b]=pick=lab(...col)
- $('chosen').textContent='선택한 원본색  '+hex(col);$('ramp').replaceChildren()
- for(let j=-2;j<=2;j++){
- let code=hex(rgb(clamp(L+j*.115),a*(1-Math.abs(j)*.12),b*(1-Math.abs(j)*.12)+j*.009)),btn=document.createElement('button')
- btn.style.setProperty('--c',code);btn.textContent=code;btn.onclick=async()=>{try{await navigator.clipboard.writeText(code);$('pickHint').textContent=code+' 복사 완료'}catch{prompt('색상 코드',code)}};$('ramp').append(btn)
- }refresh()
+ sample=i/4;let col=Array.from(src.data.slice(i,i+3));pick=lab(...col)
+ $('chosen').textContent='선택한 원본색  '+hex(col)
+ if($('region').checked)regionAt(sample)
+ refresh()
 }
 $('save').onclick=()=>{
  bc.putImageData(corrected(),0,0);base.toBlob(blob=>{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename+'-tone.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})
 }
-let pref=null
-try{pref=JSON.parse(localStorage.inkTone1||'null')}catch{}
-function store(){ $('mine').disabled=!pref;try{localStorage.inkTone1=JSON.stringify(pref)}catch{$('msg').textContent='이 창에서만 설정을 기억합니다.'}}
-$('mine').disabled=!pref;$('remember').onclick=()=>{let n=pref?.n||0;pref={n:n+1,p:values().map((x,i)=>(x+n*(pref?.p[i]||0))/(n+1))};$('msg').textContent='선호 설정 '+pref.n+'회 반영';store()}
-$('mine').onclick=()=>set(pref.p);$('forget').onclick=()=>{pref=null;$('msg').textContent='선호 설정 삭제 완료';store()}
-preset(0)
+let colors=[],mode=0,anchor=0,mask=null,pen=false,historyInk=[],sample=-1
+const names=['원색 조율','유사색 조합','보색 포인트','선화 중심']
+const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])
+const chroma=p=>Math.hypot(p[1],p[2]),angle=p=>Math.atan2(p[2],p[1]),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x))
+function nearest(p){
+ let id=-1,d=Infinity
+ colors.forEach(({p:q},i)=>{let z=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(z<d){id=i;d=z}})
+ return id
+}
+function analyze(keep=false){
+ const W=v.width,H=v.height,D=src.data,old=colors
+ let I=null
+ if(ink){ctx.clearRect(0,0,W,H);ctx.drawImage(ink,0,0);I=ctx.getImageData(0,0,W,H).data}
+ const bins=new Map(),step=Math.max(1,Math.ceil(Math.sqrt(W*H/800000)))
+ for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
+ let i=4*(y*W+x);if(D[i+3]<50||I&&I[i+3]>180)continue
+ let r=D[i],g=D[i+1],b=D[i+2]
+ if(Math.min(r,g,b)>249||Math.max(r,g,b)<32)continue
+ let k=(r>>3)*1024+(g>>3)*32+(b>>3),z=bins.get(k)
+ if(!z)bins.set(k,z=[0,0,0,0]);z[0]+=r;z[1]+=g;z[2]+=b;z[3]++
+ }
+ colors=[]
+ for(let z of [...bins.values()].sort((a,b)=>b[3]-a[3])){
+ if(colors.length>=10||z[3]<Math.max(1,W*H/step**2*.0006))break
+ let p=lab(...z.slice(0,3).map(x=>Math.round(x/z[3])))
+ if(colors.some(q=>dist(p,q.p)<.063))continue
+ colors.push({p,n:0,edge:new Map(),lines:0,sum:0,lock:keep&&old.some(q=>q.lock&&dist(q.p,p)<.035)})
+ }
+ const labels=new Int8Array(W*H).fill(-1),cache=new Map()
+ let total=0
+ for(let j=0;j<labels.length;j++){
+ let i=j*4,r=D[i],g=D[i+1],b=D[i+2]
+ if(I?I[i+3]>65&&Math.max(I[i],I[i+1],I[i+2])<150:D[i+3]>80&&Math.max(r,g,b)<40){labels[j]=-2;continue}
+ if(D[i+3]<40||Math.min(r,g,b)>249)continue
+ let k=(r>>3)*1024+(g>>3)*32+(b>>3)
+ if(!cache.has(k))cache.set(k,nearest(lab(r,g,b)))
+ let a=labels[j]=cache.get(k)
+ if(a>=0){colors[a].n++;total++}
+ }
+ function link(j,k){
+ let a=labels[j],b=labels[k];if(a===b||a<0)return
+ let c=colors[a]
+ if(b===-2){let d=I||D;c.lines++;c.sum+=lab(d[k*4],d[k*4+1],d[k*4+2])[0]}
+ if(b>=0)c.edge.set(b,(c.edge.get(b)||0)+1)
+ }
+ for(let j=0;j<labels.length;j++){
+ if(labels[j]<0)continue
+ let x=j%W
+ if(x)link(j,j-1);if(x<W-1)link(j,j+1)
+ if(j>=W)link(j,j-W);if(j+W<labels.length)link(j,j+W)
+ if(x+7<W&&labels[j+7]>=0)link(j,j+7);if(j+7*W<labels.length&&labels[j+7*W]>=0)link(j,j+7*W)
+ }
+ colors.forEach(c=>{c.area=c.n/(total||1);c.line=c.sum/(c.lines||1)})
+ anchor=colors.reduce((m,c,i)=>chroma(c.p)*Math.sqrt(c.area)>chroma(colors[m].p)*Math.sqrt(colors[m].area)?i:m,0)
+ $('analysisText').textContent=colors.length+'개 대표색 · '+(ink?'분리 선화 실측':'어두운 선 추정')+' · 선 접점 '+colors.reduce((s,c)=>s+c.lines,0)+'회'
+ if(!keep){mask=null;sample=-1;mode=recommend();$('region').checked=false;$('protect').checked=true;set([90,0,0,0,0,0])}
+ refresh()
+}
+function target(c,i,m){
+ let [l,a,b]=c.p,h=angle(c.p),s=chroma(c.p),ref=colors[anchor].p,H=angle(ref)
+ let weight=0,dl=0,pressure=0
+ for(let [j,n] of c.edge){
+ let q=colors[j],gap=l-q.p[0],w=Math.sqrt(n)
+ weight+=w
+ dl+=w*(gap?Math.sign(gap):i>j?1:-1)*Math.max(0,.145-Math.abs(gap))*.49
+ pressure+=w*Math.min(1,chroma(q.p)*8)*Math.abs(Math.sin(wrap(h-angle(q.p))*.5))
+ }
+ pressure/=weight||1
+ let D=dl/(weight||1),gap=l-c.line
+ if(c.lines)D+=(m===3?.92:.54)*(Math.max(0,.39-gap)-Math.max(0,gap-.77))*Math.min(1,c.lines/10)
+ let delta=wrap(h-H),goal=m===2&&Math.abs(delta)>1.35?Math.sign(delta)*Math.PI:Math.sign(delta)*Math.min(.53,Math.abs(delta)*.55)
+ let rotation=i===anchor||chroma(ref)<.018?0:wrap(goal-delta)*[.12,.69,.64,.19][m]
+ let S=s*(1-.35*pressure-.24*Math.sqrt(c.area))+.012*Math.min(1,s*35)
+ if(i===anchor)S=s*(1-.2*Math.sqrt(c.area))
+ if(m===2&&i!==anchor&&Math.abs(goal)>2)S*=1.24
+ let tint=Math.min(.012,chroma(ref)*.14)*(1-clamp(s*9))
+ return [clamp(l+D),S*Math.cos(h+rotation)+tint*Math.cos(H),S*Math.sin(h+rotation)+tint*Math.sin(H)]
+}
+function mapped(p){
+ let [power,light,contrast,sat,temp,mix]=params,[L,a,b]=p,t=power/100*clamp((1-L)*16)*(dark?clamp((L-.23)*7):1)
+ let c=colors[nearest(p)]
+ if(c?.lock)return p
+ if(scopeMode&&pick){let f=clamp(3-2*dist(p,pick)/radius);t*=scopeMode===1?1-f:f}
+ else if(scopeMode===2)t=0
+ let k=c&&mode>=0?clamp(1.6-dist(c.p,p)*8):0
+ let q=p.map((x,j)=>x+(k?k*(c.to[j]-c.p[j]):0))
+ let h=mix*.003
+ q[0]+=light*.0017+contrast*.005*(L-.55)
+ q[1]+=a*sat*.009+h*(stats[2]-a)+temp*.00019
+ q[2]+=b*sat*.009+h*((stats[3]||0)-b)+temp*.00056
+ return p.map((x,j)=>x+t*(q[j]-x))
+}
+let params,dark,scopeMode,radius
+function prepare(){
+ params=values();dark=$('protect').checked;scopeMode=$('scope').selectedIndex;radius=$('tol').value/100
+ colors.forEach((c,i)=>c.to=target(c,i,mode<0?0:mode))
+}
+function corrected(){
+ prepare()
+ let data=new Uint8ClampedArray(src.data),cache=new Map();if($('region').checked&&!mask)return new ImageData(data,src.width,src.height)
+ for(let i=0;i<data.length&&params[0];i+=4){
+ if(!data[i+3]||mask&&!mask[i/4])continue
+ let r=data[i],g=data[i+1],b=data[i+2],key=r*65536+g*256+b
+ let out=cache.get(key)
+ if(!out){out=rgb(...mapped(lab(r,g,b)));if(cache.size<180000)cache.set(key,out)}
+ data.set(out,i)
+ }
+ return new ImageData(data,src.width,src.height)
+}
+function sw(p){return hex(rgb(...p))}
+function panel(){
+ $('pairs').replaceChildren()
+ colors.forEach((c,i)=>{
+ let a=sw(c.p),b=sw(mapped(c.p)),row=document.createElement('div')
+ row.className='pair'
+ let close=[...c.edge.keys()].find(j=>Math.abs(colors[j].p[0]-c.p[0])<.12)
+ let reason=c.lines&&c.p[0]-c.line<.39?'선과 명도 가까움':close!==undefined?'색 '+(close+1)+'과 명도 가까움':c.lines&&c.p[0]-c.line>.77?'선 대비 강함':i===anchor?'기준 색상':'색상·채도 조율'
+ row.innerHTML='<button title="기준색으로 선택" class="'+(i===anchor?'on':'')+'">'+(i+1)+'</button><div><b style="background:'+a+'"></b>'+a+' → <b style="background:'+b+'"></b>'+b+'<br><small>'+reason+(c.lines?' · 선 ΔL '+Math.round(100*Math.abs(c.p[0]-c.line))+' → '+Math.round(100*Math.abs(mapped(c.p)[0]-c.line)):'')+'</small></div><button>'+(c.lock?'해제':'잠금')+'</button>'
+ row.firstChild.onclick=()=>{anchor=i;refresh()};row.lastChild.onclick=()=>{c.lock=!c.lock;refresh()};$('pairs').append(row)
+ })
+ highlight(mode)
+ if(sample>=0)palette()
+}
+function palette(){
+ let [L,a,b]=mapped(pick);$('ramp').replaceChildren()
+ let ref=colors[anchor]?.p||[0,0,0]
+ for(let j=-2;j<=2;j++){
+ let code=hex(rgb(clamp(L+j*.115),a*(1-Math.abs(j)*.12)+Math.abs(j)*ref[1]*.07,b*(1-Math.abs(j)*.12)+j*.009)),btn=document.createElement('button')
+ btn.style.setProperty('--c',code);btn.textContent=code;btn.onclick=async()=>{try{await navigator.clipboard.writeText(code);$('pickHint').textContent=code+' 복사 완료'}catch{prompt('색상 코드',code)}};$('ramp').append(btn)
+ }
+}
+function regionAt(pos){
+ let W=v.width,D=src.data,queue=new Int32Array(W*v.height),tail=0
+ mask=new Uint8Array(queue.length)
+ function add(j){
+ if(mask[j]||!D[j*4+3])return
+ let i=j*4;if(dist(pick,lab(D[i],D[i+1],D[i+2]))>$('tol').value/100)return
+ queue[tail++]=j;mask[j]=1
+ }
+ add(pos)
+ for(let h=0;h<tail;h++){
+ let j=queue[h];if(j%W)add(j-1);if(j%W<W-1)add(j+1);if(j>=W)add(j-W);if(j+W<mask.length)add(j+W)
+ }
+ $('msg').textContent='연결된 '+tail.toLocaleString()+'픽셀만 보정 중'
+}
+$('region').onchange=()=>{if(!$('region').checked){mask=null;$('msg').textContent=''}else if(sample>=0)regionAt(sample);else $('msg').textContent='보정할 영역을 그림에서 클릭하세요.';refresh()}
+function features(){return [stats[0],stats[1]*4,colors.length/10,colors.filter(c=>c.lines).length/(colors.length||1)]}
+function recommend(){
+ let f=features(),scores=[.05,0,0,0]
+ for(let r of historyInk)scores[r.mode]+=Math.exp(-7*r.f.reduce((s,x,i)=>s+(x-f[i])**2,0))
+ return scores.indexOf(Math.max(...scores))
+}
+try{historyInk=JSON.parse(localStorage.inkPrefs2||'[]')}catch{}
+function persist(){try{localStorage.inkPrefs2=JSON.stringify(historyInk)}catch{$('msg').textContent='이 창에서만 기록됩니다.'}}
+$('remember').onclick=()=>{
+ if(!src||mode<0){$('msg').textContent='그림과 시안을 먼저 선택하세요.';return}
+ historyInk.push({mode,f:features(),values:values()});historyInk=historyInk.slice(-100);$('msg').textContent=names[mode]+' 선호 기록 · '+historyInk.length+'건';persist()
+}
+$('mine').onclick=()=>{
+ if(!src||!historyInk.length){$('msg').textContent='그림을 열고 좋아하는 시안을 먼저 기록하세요.';return}
+ mode=recommend();let f=features(),d=r=>r.f.reduce((s,x,i)=>s+(x-f[i])**2,0)
+ let best=historyInk.slice().reverse().filter(r=>r.mode===mode).sort((a,b)=>d(a)-d(b))[0]
+ set(best?.values||[90,0,0,0,0,0]);$('msg').textContent='유사한 배색의 선택 기록으로 추천 · '+names[mode]
+}
+$('forget').onclick=()=>{historyInk=[];persist();$('msg').textContent='선호 기록 삭제 완료'}
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{mode=i;highlight(i);if(!values()[0])sliders[0].value=90;refresh()};$('modes').append(b)})
+set([90,0,0,0,0,0],0)
 </script></html>
