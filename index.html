@@ -3,14 +3,14 @@
 <title>Ink Tone · 배색 작업실</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16171b;color:#f4f2ed;font:14px/1.55 system-ui;accent-color:#bcafff}header,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:16px 3%;background:#222329;border-bottom:1px solid #393a41}strong{font:italic bold 25px Georgia;margin-right:auto}i,output{color:#c4b6ff}button,select{background:#32343d;color:inherit;border:1px solid #454751;border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}button:hover,button.on{border-color:#beacff;background:#433e58}.primary{background:#c3b6ff;color:#231f33;font-weight:bold}.primary:hover{background:#ddd6ff}button:disabled{opacity:.45;cursor:default}main{display:grid;grid-template-columns:1fr 340px}aside{background:#222329;padding:22px;min-height:92vh}section{padding:24px 4%;min-width:0}article{display:grid;place-items:center;height:65vh;margin:18px 0;border:1px solid #383940;border-radius:16px;background:radial-gradient(#36373e 1px,transparent 1px) 0 0/17px 17px;text-align:center;overflow:hidden}canvas{max-width:100%;max-height:64vh;background:white;cursor:crosshair}small,p,footer{color:#b6b6c4;font-size:13px}h3{font-size:15px;margin:0 0 12px}h2{font-size:21px}hr{border:0;border-top:1px solid #393a43;margin:20px 0}input[type=range]{width:100%;margin:6px 0 12px}output{float:right}#modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}#ramp button{flex:1;padding:17px 0 0;font-size:11px;text-shadow:0 1px 3px black;color:white;background:linear-gradient(transparent,#0008),var(--c)}#ramp{gap:3px}#empty b{display:inline-block;width:42px;height:68px;transform:rotate(15deg);border-radius:10px;margin:3px}#info{margin-right:auto}#msg{color:#f7bd99}label{cursor:pointer}@media(max-width:790px){main{display:block}article{height:46vh}canvas{max-height:45vh}aside{min-height:0}}
-.pair{display:flex;align-items:center;justify-content:space-between;font:12px/1.8 monospace;padding:7px 0;border-bottom:1px solid #383941}.pair button{font:12px system-ui;padding:7px}.pair b{display:inline-block;width:19px;height:19px;vertical-align:middle;border-radius:5px;border:1px solid #ffffff45;margin-right:4px}.pair small{font:11px system-ui}#pairs{max-height:270px;overflow:auto}#pairs:empty{display:none}#modes button.on{background:#c3b6ff;color:#21172e}aside{padding:15px}article{height:55vh}canvas{max-height:54vh}@media(max-width:790px){article{height:42vh}canvas{max-height:41vh}}</style>
-<header><strong><i>◒</i> Ink Tone <small>0.2</small></strong><small>● 오프라인 작업실</small><button id=openBase>＋ 채색 열기</button><button id=save class=primary disabled>채색 PNG 저장 ↓</button></header>
+.pair{display:flex;align-items:center;justify-content:space-between;font:12px/1.8 monospace;padding:7px 0;border-bottom:1px solid #383941}.pair button{font:12px system-ui;padding:7px}.pair b{display:inline-block;width:19px;height:19px;vertical-align:middle;border-radius:5px;border:1px solid #ffffff45;margin-right:4px}.pair small{font:11px system-ui}#pairs{max-height:270px;overflow:auto}#pairs:empty{display:none}#modes button.on{background:#c3b6ff;color:#21172e}aside{padding:15px}article{height:55vh}canvas{max-height:54vh}@media(max-width:790px){article{height:42vh}canvas{max-height:41vh}}#modes canvas{display:block;margin:0 auto 5px;height:76px;width:100%;object-fit:contain;border-radius:5px;cursor:pointer}#modes canvas[width="300"]{display:none}#modes button{padding:6px}#fit{color:#c9bdff;font-size:12px}#pairs{max-height:225px}</style>
+<header><strong><i>◒</i> Ink Tone <small>0.3</small></strong><small>● 오프라인 작업실</small><button id=openBase>＋ 채색 열기</button><button id=save class=primary disabled>채색 PNG 저장 ↓</button></header>
 <input hidden type=file id=file accept="image/png,image/webp,image/jpeg"><input hidden type=file id=inkFile accept="image/png">
 <main><section><div class=row><small id=info>작업 이미지 없음</small><button id=inkBtn disabled>선화 분석 ＋</button><button id=clearInk hidden>선화 빼기</button><label><input type=checkbox id=gray> 흑백 검수</label></div>
 <label><input type=checkbox id=region> 클릭한 연결 영역만 보정</label><article id=stage><div id=empty><b style="background:#544972"></b><b style="background:#a494cc"></b><b style="background:#e4b8ad"></b><b style="background:#ffe4c6"></b><h2>밑색을 칠한 그림을 놓아 주세요</h2><p>PNG · WEBP · JPG 또는 Ctrl + V</p><button id=start>내 그림 열기</button><p>선화를 숨기고 채색만 내보낸 PNG를 권장해요.</p></div><canvas hidden id=view></canvas></article>
 <footer>원본<input type=range style="flex:1;margin:0" aria-label="원본 표시 비율" id=split value=0>보정본<button id=compare>반씩 비교</button><button id=full>보정만</button></footer>
 <p id=msg role=status></p><h3>명암 팔레트 · 보정할 밑색을 찍어 보세요</h3><div id=ramp class=row></div><p id=pickHint>그림자부터 밝은 색까지 5단계로 제안해요. 색을 누르면 HEX를 복사해요.</p></section>
-<aside><h3>배색 제안</h3><div id=modes></div><p id=analysisText>그림의 밝기와 색 분포를 분석해요.</p><h3>원본색 → 추천색</h3><small>번호로 기준색 선택 · 잠금은 유사색 묶음에 적용</small><div id=pairs></div><hr><h3>톤 조절 <button id=reset style="float:right;padding:2px 8px">초기화</button></h3><div id=controls></div>
+<aside><h3>배색 제안</h3><div id=modes></div><p id=fit></p><p id=analysisText>그림의 밝기와 색 분포를 분석해요.</p><h3>원본색 → 추천색</h3><small>번호로 기준색 선택 · 잠금은 유사색 묶음에 적용</small><div id=pairs></div><hr><h3>톤 조절 <button id=reset style="float:right;padding:2px 8px">초기화</button></h3><div id=controls></div>
 <label><input id=protect type=checkbox checked> 검정에 가까운 색 보호</label><p>합쳐진 그림에서는 어두운 채색도 보호돼요. 선화를 따로 열면 미리보기에만 겹쳐져요.</p><hr>
 <h3>색상별 보정</h3><select id=scope><option>전체 보정</option><option>찍은 색 보호</option><option>찍은 색만 보정</option></select><p id=chosen>그림을 클릭해서 색을 선택하세요.</p><label>유사색 범위<output id=tolNum>12</output><input type=range id=tol min=1 max=50 value=12></label>
 <button id=remember>이 시안 선호</button> <button id=mine>내 취향</button> <button id=forget>삭제</button><p>선택한 시안과 배색 통계로 비슷한 그림의 시안을 추천해요. 이 기기에만 최대 100건 저장해요.</p></aside></main>
@@ -88,7 +88,7 @@ $('save').onclick=()=>{
  bc.putImageData(corrected(),0,0);base.toBlob(blob=>{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename+'-tone.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})
 }
 let colors=[],mode=0,anchor=0,mask=null,pen=false,historyInk=[],sample=-1
-const names=['원색 조율','유사색 조합','보색 포인트','선화 중심']
+const names=['자동 탐색','유사색 조합','분할 보색','선화 중심']
 const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])
 const chroma=p=>Math.hypot(p[1],p[2]),angle=p=>Math.atan2(p[2],p[1]),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x))
 function nearest(p){
@@ -105,16 +105,18 @@ function analyze(keep=false){
  let i=4*(y*W+x);if(D[i+3]<50||I&&I[i+3]>180)continue
  let r=D[i],g=D[i+1],b=D[i+2]
  if(Math.min(r,g,b)>249||Math.max(r,g,b)<32)continue
+ // Keep thin line fringes from becoming their own palette entries.
+ if(x&&x<W-1&&y&&y<H-1){
+  let change=0
+  for(let offset of [-4,4,-4*W,4*W]){
+   if(Math.abs(D[i+offset]-r)+Math.abs(D[i+offset+1]-g)+Math.abs(D[i+offset+2]-b)>42)change++
+  }
+  if(change>=2)continue
+ }
  let k=(r>>3)*1024+(g>>3)*32+(b>>3),z=bins.get(k)
  if(!z)bins.set(k,z=[0,0,0,0]);z[0]+=r;z[1]+=g;z[2]+=b;z[3]++
  }
- colors=[]
- for(let z of [...bins.values()].sort((a,b)=>b[3]-a[3])){
- if(colors.length>=10||z[3]<Math.max(1,W*H/step**2*.0006))break
- let p=lab(...z.slice(0,3).map(x=>Math.round(x/z[3])))
- if(colors.some(q=>dist(p,q.p)<.063))continue
- colors.push({p,n:0,edge:new Map(),lines:0,sum:0,lock:keep&&old.some(q=>q.lock&&dist(q.p,p)<.035)})
- }
+ colors=decompose(bins,old,keep)
  const labels=new Int8Array(W*H).fill(-1),cache=new Map()
  let total=0
  for(let j=0;j<labels.length;j++){
@@ -137,42 +139,144 @@ function analyze(keep=false){
  let x=j%W
  if(x)link(j,j-1);if(x<W-1)link(j,j+1)
  if(j>=W)link(j,j-W);if(j+W<labels.length)link(j,j+W)
- if(x+7<W&&labels[j+7]>=0)link(j,j+7);if(j+7*W<labels.length&&labels[j+7*W]>=0)link(j,j+7*W)
+ if(x+7<W&&labels[j+7]>=0){link(j,j+7);link(j+7,j)}
+ if(j+7*W<labels.length&&labels[j+7*W]>=0){link(j,j+7*W);link(j+7*W,j)}
  }
  colors.forEach(c=>{c.area=c.n/(total||1);c.line=c.sum/(c.lines||1)})
+ field=spatialField(labels,W,H,D)
  anchor=colors.reduce((m,c,i)=>chroma(c.p)*Math.sqrt(c.area)>chroma(colors[m].p)*Math.sqrt(colors[m].area)?i:m,0)
  $('analysisText').textContent=colors.length+'개 대표색 · '+(ink?'분리 선화 실측':'어두운 선 추정')+' · 선 접점 '+colors.reduce((s,c)=>s+c.lines,0)+'회'
  if(!keep){mask=null;sample=-1;mode=recommend();$('region').checked=false;$('protect').checked=true;set([90,0,0,0,0,0])}
  refresh()
 }
-function target(c,i,m){
- let [l,a,b]=c.p,h=angle(c.p),s=chroma(c.p),ref=colors[anchor].p,H=angle(ref)
- let weight=0,dl=0,pressure=0
- for(let [j,n] of c.edge){
- let q=colors[j],gap=l-q.p[0],w=Math.sqrt(n)
- weight+=w
- dl+=w*(gap?Math.sign(gap):i>j?1:-1)*Math.max(0,.145-Math.abs(gap))*.49
- pressure+=w*Math.min(1,chroma(q.p)*8)*Math.abs(Math.sin(wrap(h-angle(q.p))*.5))
+// Select palette representatives by weighted reconstruction error in OKLab.
+function decompose(bins,old,keep){
+ const points=[...bins.values()].map(z=>({p:lab(...z.slice(0,3).map(x=>Math.round(x/z[3]))),n:z[3],d:1}))
+ const size=points.reduce((n,q)=>n+q.n,0)
+ let centers=[]
+ while(centers.length<12){
+  let best,score=0
+  for(let q of points){
+   if(centers.length)q.d=Math.min(q.d,dist(q.p,centers.at(-1)))
+   let w=q.d*q.d*Math.sqrt(q.n)
+   if(q.d>.058&&q.n>=size*.0009&&w>score){best=q;score=w}
+  }
+  if(!best)break
+  centers.push(best.p)
  }
- pressure/=weight||1
- let D=dl/(weight||1),gap=l-c.line
- if(c.lines)D+=(m===3?.92:.54)*(Math.max(0,.39-gap)-Math.max(0,gap-.77))*Math.min(1,c.lines/10)
- let delta=wrap(h-H),goal=m===2&&Math.abs(delta)>1.35?Math.sign(delta)*Math.PI:Math.sign(delta)*Math.min(.53,Math.abs(delta)*.55)
- let rotation=i===anchor||chroma(ref)<.018?0:wrap(goal-delta)*[.12,.69,.64,.19][m]
- let S=s*(1-.35*pressure-.24*Math.sqrt(c.area))+.012*Math.min(1,s*35)
- if(i===anchor)S=s*(1-.2*Math.sqrt(c.area))
- if(m===2&&i!==anchor&&Math.abs(goal)>2)S*=1.24
- let tint=Math.min(.012,chroma(ref)*.14)*(1-clamp(s*9))
- return [clamp(l+D),S*Math.cos(h+rotation)+tint*Math.cos(H),S*Math.sin(h+rotation)+tint*Math.sin(H)]
+ if(!centers.length&&points.length)centers=[points[0].p]
+ for(let pass=0;pass<4;pass++){
+  let sums=centers.map(()=>[0,0,0,0])
+  for(let q of points){
+   let idx=0,md=Infinity
+   centers.forEach((p,i)=>{let d=dist(p,q.p);if(d<md){md=d;idx=i}})
+   let z=sums[idx];for(let j=0;j<3;j++)z[j]+=q.n*q.p[j];z[3]+=q.n
+  }
+  centers=centers.map((p,i)=>sums[i][3]?sums[i].slice(0,3).map(x=>x/sums[i][3]):p)
+ }
+ return centers.map(p=>({p,n:0,edge:new Map(),lines:0,sum:0,lock:keep&&old.some(q=>q.lock&&dist(q.p,p)<.035)}))
 }
-function mapped(p){
+const schemes=[['유사색',[-32,0,32]],['보색',[0,180]],['분할 보색',[0,150,210]],['삼색',[0,120,240]],['사각',[0,90,180,270]]]
+let plans=[],field=null,requested=false
+function searchPlans(){
+ const rad=Math.PI/180
+ let fits=schemes.map(([name,axes],index)=>{
+  let best={loss:Infinity}
+  for(let deg=0;deg<360;deg+=2){
+   let loss=0,delta=[]
+   colors.forEach((c,i)=>{
+    let h=angle(c.p),d=Infinity
+    for(let a of axes){let t=wrap((a+deg)*rad-h);if(Math.abs(t)<Math.abs(d))d=t}
+    let s=chroma(c.p),k=(.08+Math.sqrt(c.area))*s*(c.lock?6:1)*(i===anchor?4:1)
+    loss+=k*(Math.abs(d)+.3*d*d)
+    delta.push(d)
+   })
+   if(loss<best.loss)best={name,loss,delta,deg,index}
+  }
+  return best
+ })
+ let winner=fits.reduce((a,b)=>a.loss<=b.loss?a:b)
+ return [winner,fits[0],fits[2],winner].map((fit,m)=>{
+  let levels=colors.map(c=>c.p[0])
+  // Balance lightness at real boundaries, with a penalty for moving original values.
+  for(let pass=0;pass<8;pass++)levels=colors.map((c,i)=>{
+   let L=c.p[0]
+   if(c.lock||dark&&L<.23)return L
+   let density=clamp(c.lines*7/Math.max(1,c.n)),w=c.lines?(.45+density)*(m===3?4:1.6):0
+   let goal=c.line+Math.min(.78-density*.07,Math.max(.36+density*.10,L-c.line))
+   let numerator=L+w*goal,denom=1+w
+   for(let [j,count] of c.edge){
+    let d=L-colors[j].p[0],weight=clamp(Math.sqrt(count)/8)*.65
+    if(Math.abs(d)>.16)continue
+    let sign=Math.abs(d)<.002?(i>j?1:-1):Math.sign(d)
+    numerator+=weight*(levels[j]+sign*Math.max(Math.abs(d),.108));denom+=weight
+   }
+   return Math.max(L-.105,Math.min(L+.105,numerator/denom))
+  })
+  let targets=colors.map((c,i)=>{
+   if(c.lock)return c.p
+   let s=chroma(c.p),h=angle(c.p),ref=colors[anchor].p
+   let turn=fit.delta[i]*[.67,.79,.74,.35][m]*(i===anchor?.16:1)*clamp(s/.04)
+   let pressure=0,total=0
+   for(let [j,count] of c.edge){
+    let p=colors[j].p,w=Math.sqrt(count)
+    pressure+=w*clamp(chroma(p)*7)*Math.abs(Math.sin((h-angle(p))/2));total+=w
+   }
+   let S=s*(1-.32*pressure/(total||1)-.18*Math.sqrt(c.area))
+   if(m===2&&i!==anchor&&c.area<.14)S*=1.16
+   let tint=Math.min(.013,chroma(ref)*.12)*(1-clamp(s*10))
+   return [levels[i],S*Math.cos(h+turn)+tint*Math.cos(angle(ref)),S*Math.sin(h+turn)+tint*Math.sin(angle(ref))]
+  })
+  return {...fit,targets}
+ })
+}
+// Spatially local weights for intermediate colors. Flat regions retain a single transform.
+function spatialField(labels,W,H,D){
+ let field=new Uint16Array(W*H)
+ for(let j=0;j<labels.length;j++){
+  let a=labels[j];if(a<0)continue
+  let x=j%W,b=-1,score=0
+  for(let dir of [-1,1,-W,W]){
+   if(dir===-1&&!x||dir===1&&x===W-1)continue
+   let k=labels[j+dir]
+   if(k>=0&&k!==a){b=k;break}
+  }
+  if(b>=0){
+   let p=lab(D[j*4],D[j*4+1],D[j*4+2]),A=colors[a].p,B=colors[b].p
+   let d=dist(p,A),e=dist(p,B);score=Math.round(255*d*d/(d*d+e*e+1e-8))
+  }
+  field[j]=(a+1)*4096+(b+1)*256+score
+ }
+ return field
+}
+function showPlans(){
+ let selected=mode
+ let plan=plans[selected]
+ $('fit').textContent=colors.length?(plan?plan.name+' · 축 '+plan.deg+'° · '+(selected===0||selected===3?'900개 후보 비교':'선택한 배색의 각도 탐색'):'원본 배색'):'분석할 밑색이 부족해요.'
+ const scale=Math.min(1,150/v.width,110/v.height),W=Math.max(1,Math.round(v.width*scale)),H=Math.max(1,Math.round(v.height*scale))
+ plans.forEach((plan,i)=>{
+  mode=i;colors.forEach((c,k)=>c.to=plan.targets[k])
+  let canvas=$('modes').children[i].firstChild;canvas.width=W;canvas.height=H
+  let g=canvas.getContext('2d'),im=g.createImageData(W,H)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   let j=Math.floor(y*v.height/H)*v.width+Math.floor(x*v.width/W),off=(y*W+x)*4,k=j*4,D=src.data
+   let col=[D[k],D[k+1],D[k+2]]
+   if((!mask||mask[j])&&(!requested||mask))col=rgb(...mapped(lab(...col),field[j]))
+   im.data.set(col,off);im.data[off+3]=D[k+3]
+  }
+  g.putImageData(im,0,0);if(ink)g.drawImage(ink,0,0,W,H)
+ })
+ mode=selected;colors.forEach((c,k)=>c.to=plans[Math.max(mode,0)].targets[k])
+}
+function mapped(p,code=0){
  let [power,light,contrast,sat,temp,mix]=params,[L,a,b]=p,t=power/100*clamp((1-L)*16)*(dark?clamp((L-.23)*7):1)
- let c=colors[nearest(p)]
+ let c=colors[(code>>12)-1]||colors[nearest(p)]
  if(c?.lock)return p
  if(scopeMode&&pick){let f=clamp(3-2*dist(p,pick)/radius);t*=scopeMode===1?1-f:f}
  else if(scopeMode===2)t=0
  let k=c&&mode>=0?clamp(1.6-dist(c.p,p)*8):0
- let q=p.map((x,j)=>x+(k?k*(c.to[j]-c.p[j]):0))
+ let other=colors[((code>>8)&15)-1],weight=other?(code&255)/255:0
+ let q=p.map((x,j)=>x+(k?k*((1-weight)*(c.to[j]-c.p[j])+(other?weight*(other.to[j]-other.p[j]):0)):0))
  let h=mix*.003
  q[0]+=light*.0017+contrast*.005*(L-.55)
  q[1]+=a*sat*.009+h*(stats[2]-a)+temp*.00019
@@ -182,22 +286,25 @@ function mapped(p){
 let params,dark,scopeMode,radius
 function prepare(){
  params=values();dark=$('protect').checked;scopeMode=$('scope').selectedIndex;radius=$('tol').value/100
- colors.forEach((c,i)=>c.to=target(c,i,mode<0?0:mode))
+ requested=$('region').checked
+ plans=searchPlans()
+ colors.forEach((c,i)=>c.to=plans[Math.max(mode,0)].targets[i])
 }
 function corrected(){
  prepare()
  let data=new Uint8ClampedArray(src.data),cache=new Map();if($('region').checked&&!mask)return new ImageData(data,src.width,src.height)
  for(let i=0;i<data.length&&params[0];i+=4){
  if(!data[i+3]||mask&&!mask[i/4])continue
- let r=data[i],g=data[i+1],b=data[i+2],key=r*65536+g*256+b
+ let r=data[i],g=data[i+1],b=data[i+2],code=field[i/4],key=(r*65536+g*256+b)*65536+code
  let out=cache.get(key)
- if(!out){out=rgb(...mapped(lab(r,g,b)));if(cache.size<180000)cache.set(key,out)}
+ if(!out){out=rgb(...mapped(lab(r,g,b),code));if(cache.size<180000)cache.set(key,out)}
  data.set(out,i)
  }
  return new ImageData(data,src.width,src.height)
 }
 function sw(p){return hex(rgb(...p))}
 function panel(){
+ showPlans()
  $('pairs').replaceChildren()
  colors.forEach((c,i)=>{
  let a=sw(c.p),b=sw(mapped(c.p)),row=document.createElement('div')
@@ -252,6 +359,6 @@ $('mine').onclick=()=>{
  set(best?.values||[90,0,0,0,0,0]);$('msg').textContent='유사한 배색의 선택 기록으로 추천 · '+names[mode]
 }
 $('forget').onclick=()=>{historyInk=[];persist();$('msg').textContent='선호 기록 삭제 완료'}
-names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{mode=i;highlight(i);if(!values()[0])sliders[0].value=90;refresh()};$('modes').append(b)})
+names.forEach((name,i)=>{let b=document.createElement('button');b.append(document.createElement('canvas'),name);b.onclick=()=>{mode=i;highlight(i);if(!values()[0])sliders[0].value=90;refresh()};$('modes').append(b)})
 set([90,0,0,0,0,0],0)
 </script></html>
