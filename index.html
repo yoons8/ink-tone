@@ -1,0 +1,122 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:">
+<title>Ink Tone · 배색 작업실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16171b;color:#f4f2ed;font:14px/1.55 system-ui;accent-color:#bcafff}header,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:16px 3%;background:#222329;border-bottom:1px solid #393a41}strong{font:italic bold 25px Georgia;margin-right:auto}i,output{color:#c4b6ff}button,select{background:#32343d;color:inherit;border:1px solid #454751;border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}button:hover,button.on{border-color:#beacff;background:#433e58}.primary{background:#c3b6ff;color:#231f33;font-weight:bold}.primary:hover{background:#ddd6ff}button:disabled{opacity:.45;cursor:default}main{display:grid;grid-template-columns:1fr 340px}aside{background:#222329;padding:22px;min-height:92vh}section{padding:24px 4%;min-width:0}article{display:grid;place-items:center;height:65vh;margin:18px 0;border:1px solid #383940;border-radius:16px;background:radial-gradient(#36373e 1px,transparent 1px) 0 0/17px 17px;text-align:center;overflow:hidden}canvas{max-width:100%;max-height:64vh;background:white;cursor:crosshair}small,p,footer{color:#b6b6c4;font-size:13px}h3{font-size:15px;margin:0 0 12px}h2{font-size:21px}hr{border:0;border-top:1px solid #393a43;margin:20px 0}input[type=range]{width:100%;margin:6px 0 12px}output{float:right}#modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}#ramp button{flex:1;padding:17px 0 0;font-size:11px;text-shadow:0 1px 3px black;color:white;background:linear-gradient(transparent,#0008),var(--c)}#ramp{gap:3px}#empty b{display:inline-block;width:42px;height:68px;transform:rotate(15deg);border-radius:10px;margin:3px}#info{margin-right:auto}#msg{color:#f7bd99}label{cursor:pointer}@media(max-width:790px){main{display:block}article{height:46vh}canvas{max-height:45vh}aside{min-height:0}}
+</style>
+<header><strong><i>◒</i> Ink Tone</strong><small>● 오프라인 작업실</small><button id=openBase>＋ 채색 열기</button><button id=save class=primary disabled>채색 PNG 저장 ↓</button></header>
+<input hidden type=file id=file accept="image/png,image/webp,image/jpeg"><input hidden type=file id=inkFile accept="image/png">
+<main><section><div class=row><small id=info>작업 이미지 없음</small><button id=inkBtn disabled>선화 겹쳐 보기 ＋</button><button id=clearInk hidden>선화 빼기</button><label><input type=checkbox id=gray> 흑백 검수</label></div>
+<article id=stage><div id=empty><b style="background:#544972"></b><b style="background:#a494cc"></b><b style="background:#e4b8ad"></b><b style="background:#ffe4c6"></b><h2>밑색을 칠한 그림을 놓아 주세요</h2><p>PNG · WEBP · JPG 또는 Ctrl + V</p><button id=start>내 그림 열기</button><p>선화를 숨기고 채색만 내보낸 PNG를 권장해요.</p></div><canvas hidden id=view></canvas></article>
+<footer>원본<input type=range style="flex:1;margin:0" aria-label="원본 표시 비율" id=split value=0>보정본<button id=compare>반씩 비교</button><button id=full>보정만</button></footer>
+<p id=msg role=status></p><h3>명암 팔레트 · 원본에서 색을 찍어 보세요</h3><div id=ramp class=row></div><p id=pickHint>그림자부터 밝은 색까지 5단계로 제안해요. 색을 누르면 HEX를 복사해요.</p></section>
+<aside><h3>배색 제안</h3><div id=modes></div><p id=analysisText>그림의 밝기와 색 분포를 분석해요.</p><hr><h3>톤 조절 <button id=reset style="float:right;padding:2px 8px">초기화</button></h3><div id=controls></div>
+<label><input id=protect type=checkbox checked> 검정에 가까운 색 보호</label><p>합쳐진 그림에서는 어두운 채색도 보호돼요. 선화를 따로 열면 미리보기에만 겹쳐져요.</p><hr>
+<h3>색상별 보정</h3><select id=scope><option>전체 보정</option><option>찍은 색 보호</option><option>찍은 색만 보정</option></select><p id=chosen>그림을 클릭해서 색을 선택하세요.</p><label>유사색 범위<output id=tolNum>12</output><input type=range id=tol min=1 max=50 value=12></label>
+<button id=remember>이 설정 선호</button> <button id=mine disabled>내 취향</button> <button id=forget>삭제</button><p>선호한 조절값의 평균만 이 브라우저에 저장해요.</p></aside></main>
+<script>
+const $=id=>document.getElementById(id), v=$('view'),ctx=v.getContext('2d'),base=document.createElement('canvas'),bc=base.getContext('2d',{willReadFrequently:true})
+let src,ink,pick,stats=[0,0,0],filename,frame
+const clamp=x=>Math.min(1,Math.max(0,x)),lin=Array.from({length:256},(_,i)=>i<=10?i/3294.6:((i/255+.055)/1.055)**2.4)
+function lab(R,G,B){
+ let r=lin[R],g=lin[G],b=lin[B],l=Math.cbrt(.41222147*r+.53633254*g+.05144599*b),m=Math.cbrt(.2119035*r+.68069955*g+.10739696*b),s=Math.cbrt(.08830246*r+.28171884*g+.6299787*b)
+ return [.21045426*l+.79361779*m-.00407205*s,1.9779985*l-2.4285922*m+.4505937*s,.025904*l+.78277177*m-.80867577*s]
+}
+function rgb(L,a,b){
+ let l=(L+.39633778*a+.21580376*b)**3,m=(L-.10556135*a-.06385417*b)**3,s=(L-.08948418*a-1.29148555*b)**3
+ return [4.07674166*l-3.30771159*m+.23096993*s,-1.268438*l+2.6097574*m-.3413194*s,-.00419609*l-.70341861*m+1.7076147*s].map(x=>Math.round(255*clamp(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)))
+}
+const hex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()
+const sliders=['보정 강도','밝기','대비','채도','색온도','톤 통일'].map((name,i)=>{
+ let label=document.createElement('label');label.innerHTML=name+'<output></output><input type=range min="'+(i===0||i===5?0:-100)+'" max=100>'; $('controls').append(label)
+ let el=label.lastChild;el.oninput=()=>{highlight(-1);refresh()};return el
+})
+const values=()=>sliders.map(x=>+x.value)
+function highlight(k){[...$('modes').children].forEach((b,i)=>b.classList.toggle('on',i===k))}
+function set(arr,k=-1){arr.forEach((x,i)=>sliders[i].value=x);highlight(k);refresh()}
+function preset(i){
+ let [L,C]=stats,br=Math.round(Math.max(-22,Math.min(22,(.61-L)*70))),sat=C>.095?-24:14
+ set([[70,br,4,sat,0,35],[80,br,-24,sat,0,48],[80,br,8,-12,35,65],[80,br,8,4,-36,60]][i],i)
+}
+;['자동 균형','선 대비 완화','따뜻한 톤','차가운 톤'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>preset(i);$('modes').append(b)})
+function refresh(){
+ sliders.forEach(x=>x.previousElementSibling.value=x.value);$('tolNum').value=$('tol').value
+ cancelAnimationFrame(frame);if(src)frame=requestAnimationFrame(render)
+}
+function corrected(){
+ const [power,light,contrast,sat,temp,mix]=values(),protect=$('protect').checked,scope=$('scope').selectedIndex,tol=$('tol').value/100
+ const data=new Uint8ClampedArray(src.data),cache=new Map(),u=stats[2],w=stats[3]||0
+ for(let i=0;i<data.length&&power;i+=4){
+ let r=data[i],g=data[i+1],b=data[i+2],key=r*65536+g*256+b
+ if(!data[i+3])continue
+ let out=cache.get(key)
+ if(!out){
+ let [L,a,d]=lab(r,g,b),t=power/100*clamp((1-L)*16)*(protect?clamp((L-.23)*7):1)
+ if(scope&&pick){let f=clamp(3-2*Math.hypot(L-pick[0],a-pick[1],d-pick[2])/tol);t*=scope===1?1-f:f}
+ else if(scope===2)t=0
+ let c=Math.hypot(a,d),h=mix*.0025,scale=1+sat*.009-h*(.45+Math.min(1,c*5))
+ out=t?rgb(L+t*(light*.0017+contrast*.005*(L-.55)),a+t*(a*(scale-1)+h*u+temp*.00019),d+t*(d*(scale-1)+h*w+temp*.00056)):[r,g,b]
+ if(cache.size<150000)cache.set(key,out)
+ }
+ data.set(out,i)
+ }
+ return new ImageData(data,src.width,src.height)
+}
+function render(){
+ ctx.putImageData(corrected(),0,0);let x=Math.round(v.width*$('split').value/100)
+ if(x)ctx.putImageData(src,0,0,0,0,x,v.height)
+ if(ink)ctx.drawImage(ink,0,0)
+ if(x&&x<v.width){ctx.fillStyle='#a08afa';ctx.fillRect(x,0,Math.max(1,v.width/650),v.height)}
+}
+async function load(f,line=false){
+ if(!f)return
+ try{
+ let img=await createImageBitmap(f),{width:W,height:H}=img
+ if(line){
+ if(!src||W!==v.width||H!==v.height)throw Error('같은 캔버스 크기의 투명 선화 PNG를 선택하세요.')
+ ink?.close();ink=img;$('clearInk').hidden=false;$('msg').textContent='선화는 미리보기에만 표시됩니다.';refresh();return
+ }
+ if(W*H>24000000||Math.max(W,H)>16000)throw Error('2400만 픽셀 이하, 한 변 16000px 이하로 열어 주세요.')
+ base.width=v.width=W;base.height=v.height=H;bc.drawImage(img,0,0);img.close();src=bc.getImageData(0,0,W,H)
+ filename=f.name.replace(/\.[^.]+$/,'');ink?.close();ink=pick=null;$('clearInk').hidden=true;$('empty').hidden=true;v.hidden=false
+ $('scope').selectedIndex=0;$('chosen').textContent='그림을 클릭해서 색을 선택하세요.';$('ramp').replaceChildren();$('split').value=0
+ $('info').textContent=W+' × '+H+' px';$('inkBtn').disabled=$('save').disabled=false
+ let D=src.data,n=0,l=0,c=0,a=0,b=0
+ for(let i=0;i<D.length;i+=4*Math.max(1,Math.floor(W*H/80000))){
+ if(D[i+3]<32)continue
+ let [L,A,B]=lab(D[i],D[i+1],D[i+2]);if(L<.23||L>.97)continue
+ n++;l+=L;c+=Math.hypot(A,B);a+=A;b+=B
+ }
+ stats=n?[l/n,c/n,a/n,b/n]:[.6,.07,0,0]
+ $('analysisText').textContent=n?'중간 영역 · 평균 명도 '+Math.round(stats[0]*100)+'%  /  채도 '+stats[1].toFixed(3)+' (OKLab)':'중간색이 적어 기본 설정을 사용해요.'
+ $('msg').textContent='';preset(0)
+ }catch(e){$('msg').textContent=e.message}
+}
+$('start').onclick=$('openBase').onclick=()=>$('file').click();$('inkBtn').onclick=()=>$('inkFile').click()
+for(let id of ['file','inkFile'])$(id).onchange=e=>{load(e.target.files[0],id==='inkFile');e.target.value=''}
+document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};document.onpaste=e=>load(e.clipboardData.files[0])
+$('clearInk').onclick=()=>{ink?.close();ink=null;$('clearInk').hidden=true;$('msg').textContent='';refresh()}
+for(let id of ['tol','protect','scope','split'])$(id).oninput=refresh
+$('gray').onchange=e=>v.style.filter=e.target.checked?'grayscale(1)':''
+$('compare').onclick=()=>{$('split').value=50;refresh()};$('full').onclick=()=>{$('split').value=0;refresh()}
+$('reset').onclick=()=>set([100,0,0,0,0,0])
+v.onclick=e=>{
+ let R=v.getBoundingClientRect(),i=4*(Math.floor((e.clientX-R.left)*v.width/R.width)+v.width*Math.floor((e.clientY-R.top)*v.height/R.height))
+ if(!src.data[i+3])return
+ let col=Array.from(src.data.slice(i,i+3)),[L,a,b]=pick=lab(...col)
+ $('chosen').textContent='선택한 원본색  '+hex(col);$('ramp').replaceChildren()
+ for(let j=-2;j<=2;j++){
+ let code=hex(rgb(clamp(L+j*.115),a*(1-Math.abs(j)*.12),b*(1-Math.abs(j)*.12)+j*.009)),btn=document.createElement('button')
+ btn.style.setProperty('--c',code);btn.textContent=code;btn.onclick=async()=>{try{await navigator.clipboard.writeText(code);$('pickHint').textContent=code+' 복사 완료'}catch{prompt('색상 코드',code)}};$('ramp').append(btn)
+ }refresh()
+}
+$('save').onclick=()=>{
+ bc.putImageData(corrected(),0,0);base.toBlob(blob=>{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename+'-tone.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})
+}
+let pref=null
+try{pref=JSON.parse(localStorage.inkTone1||'null')}catch{}
+function store(){ $('mine').disabled=!pref;try{localStorage.inkTone1=JSON.stringify(pref)}catch{$('msg').textContent='이 창에서만 설정을 기억합니다.'}}
+$('mine').disabled=!pref;$('remember').onclick=()=>{let n=pref?.n||0;pref={n:n+1,p:values().map((x,i)=>(x+n*(pref?.p[i]||0))/(n+1))};$('msg').textContent='선호 설정 '+pref.n+'회 반영';store()}
+$('mine').onclick=()=>set(pref.p);$('forget').onclick=()=>{pref=null;$('msg').textContent='선호 설정 삭제 완료';store()}
+preset(0)
+</script></html>
